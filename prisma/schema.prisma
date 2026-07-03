@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Cached book metadata fetched from Open Library.
+// Keyed by workKey (e.g. "/works/OL45804W") so we can dedupe across editions.
+model Book {
+  workKey        String   @id
+  title          String
+  authors        String[]
+  subjects       String[]
+  description    String?
+  coverId        Int?
+  firstPublished Int?
+  pageCount      Int?
+  averageRating  Float?
+  fetchedAt      DateTime @default(now())
+
+  @@index([title])
+}
+
+// Cached results of expensive Open Library queries.
+// `key` is something like "subject:behavioral psychology" or "search:atomic habits|james clear".
+model AICache {
+  key       String   @id
+  value     Json
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
